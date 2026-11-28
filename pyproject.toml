@@ -8,7 +8,8 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "pdfminer>=20191125",
+    "pandas>=3.1.1",
+    "pdfplumber>=0.11.11",
     "pytest>=9.2.0",
 ]
 
