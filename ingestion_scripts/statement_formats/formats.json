@@ -1,0 +1,18 @@
+{
+    "chase_01":
+    [
+        {
+            "Date": "%d %b %Y"
+        },
+        {
+            "Description": "<To Other Party> - <Reference>\\n<Type>"
+        },
+        {
+            "Transaction Value": "<Sign><Currency><Amount>"
+        },
+        {
+            "Resultant Balance": "<Sign><Currency><Amount>"
+        }
+    ]
+}
+
