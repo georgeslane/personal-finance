@@ -1,18 +1,55 @@
 {
-    "chase_01":
-    [
-        {
-            "Date": "%d %b %Y"
+    "chase_01": {
+        "regex_extract": {
+            "date": {
+                "date": "(\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{4})"
+            },
+            "description": {
+                "other_party": "([^\\n]+?) - ",
+                "reference": "(?<= - )([^\\n]*)\\n",
+                "type": "(?<=\\n)([^\\n]+?)(?=[+-]?[£$€]\\d|$)"
+            },
+            "amount": {
+                "amount_sign": "([+-]?)(?=[£$€]\\d)",
+                "amount_currency": "([£$€])(?=\\d)",
+                "amount_amount": "(?<=[£$€])(\\d{1,3}(?:,?\\d{3})*(?:\\.\\d{2})?)"
+            },
+            "final_balance": {
+                "final_balance_sign": "([+-]?)(?=[£$€]\\d)",
+                "final_balance_currency": "([£$€])(?=\\d)",
+                "final_balance_amount": "(?<=[£$€])(\\d{1,3}(?:,?\\d{3})*(?:\\.\\d{2})?)"
+            }
         },
-        {
-            "Description": "<To Other Party> - <Reference>\\n<Type>"
+        "account": "chase",
+        "date_valid_from": "1999-01-01",
+        "date_valid_to": "now",
+        "type":"table"
+    },
+    "barclaycard_01": {
+        "regex_extract":{
+            "date": "\\b(\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)) ",
+            "vendor": "(?<=\\d (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )([^,\\n]+?), ",
+            "location": "(?<=, )([^\\n]+?) e (?=[+-]?[£$€]\\d)",
+            "sign": "(?<= e )([+-]?)(?=[£$€]\\d)",
+            "currency": "(?<= e |e [+-])([£$€])(?=\\d)",
+            "amount": "(?<=[£$€])(\\d{1,3}(?:,?\\d{3})*(?:\\.\\d{2})?)"
         },
-        {
-            "Transaction Value": "<Sign><Currency><Amount>"
+        "account": "barclaycard",
+        "date_valid_from": "1999-01-01",
+        "date_valid_to": "now",
+        "type":"text"
+        
+    },
+    "nationwide_01": {
+        "regex_extract": {
+            "date": "\\b(\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)) ",
+            "description": "(?<=\\d (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )(\\S[^\\n]*?) (?=\\d{1,3}(?:,?\\d{3})*\\.\\d{2} -?\\d{1,3}(?:,?\\d{3})*\\.\\d{2}(?!,?\\d))",
+            "amount": "(?<= )(\\d{1,3}(?:,?\\d{3})*\\.\\d{2}) (?=-?\\d{1,3}(?:,?\\d{3})*\\.\\d{2}(?!,?\\d))",
+            "final_balance": "(?<=\\.\\d\\d )(-?\\d{1,3}(?:,?\\d{3})*\\.\\d{2})(?!,?\\d)"
         },
-        {
-            "Resultant Balance": "<Sign><Currency><Amount>"
-        }
-    ]
+        "account": "nationwide",
+        "date_valid_from": "1999-01-01",
+        "date_valid_to": "now",
+        "type":"text"
+    }
 }
-
