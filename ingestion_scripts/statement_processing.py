@@ -1,8 +1,9 @@
-from datetime import datetime
 import json
-import polars as pl
 import re
-from datetime import datetime, date
+from datetime import date
+
+import polars as pl
+
 
 class Processor:
     def __init__(self, path_to_format_json:str):
@@ -15,7 +16,7 @@ class Processor:
         with open(path_to_format_json, "r", encoding="utf-8") as format: 
             self.format = json.load(format)
 
-    def identify_correct_sub_dict(self, statement_account:str, statement_date:date=None) -> str:
+    def identify_correct_sub_dict(self, statement_account:str, statement_date:date | None=None) -> str:
         """Identifies which subdictionary of the format json should be used to process the statement.
 
         Args:
@@ -143,7 +144,7 @@ class Processor:
         
         return _inner_recursive_func(regex_dict=regex_dictionary)
 
-    def process_statement(self, statement_data:list, statement_account:str, statement_date:date=None) -> pl.DataFrame:
+    def process_statement(self, statement_data:list, statement_account:str, statement_date:date | None=None) -> pl.DataFrame:
         """This function uses logic to call other functions of this class to correctly process statement data and returns a polars dataframe.
         
         Args:

@@ -1,7 +1,6 @@
 from ingestion_scripts.common_ingestion import StatementReader
 from ingestion_scripts.statement_processing import Processor
 
-
 rd = StatementReader()
 
 
