@@ -3,6 +3,7 @@ import re
 from datetime import date
 
 import polars as pl
+import polars.selectors as cs
 
 
 class Processor:
@@ -144,13 +145,52 @@ class Processor:
         
         return _inner_recursive_func(regex_dict=regex_dictionary)
 
-    def process_statement(self, statement_data:list, statement_account:str, statement_date:date | None=None) -> pl.DataFrame:
-        """This function uses logic to call other functions of this class to correctly process statement data and returns a polars dataframe.
+    def convert_into_date(self, format_key:str, data:pl.DataFrame, statement_year:None=int) -> pl.DataFrame:
+        """Converts the string date column in a dataframe to a date date column.
+        
+        Args:
+            data (pl.Dataframe): The input dataframe. Expected to have a column titled 'date'.
+            format_key (String): The key to the format dictionary for this specific statement.
+            statement_year (Int): If not none, the date year will be set to this value.
+        """
+        if 'date' in data.columns:
+            try:
+                date_format = self.format[format_key]['date_format']
+            except KeyError:
+                date_format=None
+            data = data.with_columns(pl.col("date").str.to_date(format=date_format))
+
+        if statement_year is not None and 'Y' not in date_format.lower():
+            data = data.with_columns(pl.col('date').dt.offset_by(f'{statement_year-1}y'))
+        return data
+    
+    def convert_to_float(self, data:pl.DataFrame) -> pl.DataFrame:
+        """Converts any columns which contain only numbers into floats.
+        
+        Args:
+            data (pl.Dataframe): The input dataframe.
+        """
+        converted = []
+        for name in data.select(cs.string()).columns:
+            cleaned = (
+                data.get_column(name)
+                .str.strip_chars()                     
+                .str.replace_all(",", "", literal=True)
+                .replace("", None)                          
+            )
+            as_float = cleaned.cast(pl.Float64, strict=False)
+            if as_float.null_count() == cleaned.null_count() < len(cleaned):
+                converted.append(as_float)
+        return data.with_columns(converted)
+
+    def process_statement(self, statement_data:list, statement_account:str, statement_date:date | None=None, statement_year:int | None=None) -> pl.DataFrame:
+        """This function uses logic to call other functions of this class to correctly process statement data and returns a polars dataframe which is then converted to the correct datatypes and returned.
         
         Args:
             statement_account (String): The name of the account (e.g. Chase, Barclaycard)
             statement_date (Date): The date of the statement. If left empty defaults to the current date.
             statement_data (List): The list of lines or records from the statement.
+            statement_year (Int): If set, the statement year will be set to this.
         """
 
         format_key = self.identify_correct_sub_dict(
@@ -185,6 +225,15 @@ class Processor:
         
         else:
             df = None
+
+        df = self.convert_into_date(
+            format_key=format_key,
+            data = df,
+            statement_year=statement_year
+        )
+        df = self.convert_to_float(
+            data=df
+        )
 
         return df
 
